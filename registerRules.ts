@@ -1,5 +1,6 @@
 import buildCost from './Rules/City/build-cost';
 import playerTurnStart from './Rules/Player/turn-start';
+import { keepRankedLeads } from './lib/RankedLead';
 import turnStart from './Rules/Turn/start';
 import { Game, defaultGame } from '@civ-clone/core-game';
 
@@ -12,6 +13,8 @@ export const register = (game: Game): void => {
     turn: game.turn,
     year: game.year,
   };
+
+  keepRankedLeads(game);
 
   game.rules.register(
     ...buildCost(game.difficulty, game.clients, dependencies),

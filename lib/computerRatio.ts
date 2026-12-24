@@ -22,6 +22,7 @@ import {
 import { Year, instance as yearInstance } from '@civ-clone/core-game-year/Year';
 import Player from '@civ-clone/core-player/Player';
 import Rank from '@civ-clone/core-power/Rules/Rank';
+import { rankedLeadsOf } from './RankedLead';
 import { isBarbarian } from '@civ-clone/base-civilization-barbarian/isBarbarian';
 import isHuman from '../isHuman';
 import { rankings } from '@civ-clone/core-power/lib/rank';
@@ -43,13 +44,6 @@ export interface Ratios {
   /** What `player`'s costs are measured against now, in tenths (`productionRatio`). */
   ratio(player: Player): number;
 }
-
-// The turn's leader, per game (its `PlayerRegistry`), as v474.05 ranks the civilizations once a turn: build costs, the
-//  food box and whatever else reads the ratio agree all turn, whichever asks first.
-const rankedLeaders = new WeakMap<
-  PlayerRegistry,
-  { turn: number; humanLeads: boolean }
->();
 
 const isAD = (year: Year): boolean => {
   try {
@@ -77,15 +71,18 @@ export const computerRatio = ({
   const leadCounts = (): boolean =>
       levelOf(gameDifficultyRegistry) > LEAD_ABOVE && isAD(year),
     humanLeads = (): boolean => {
+      // v474.05 ranks the civilizations once a turn: build costs, the food box and whatever else reads the ratio agree
+      //  all turn, whichever asks first, and in a game saved part way through it (`RankedLead`).
       if (!leadCounts()) {
         return false;
       }
 
       const currentTurn = turn.value(),
-        ranked = rankedLeaders.get(playerRegistry);
+        ranked = rankedLeadsOf(playerRegistry),
+        already = ranked.on(currentTurn);
 
-      if (ranked !== undefined && ranked.turn === currentTurn) {
-        return ranked.humanLeads;
+      if (already !== null) {
+        return already;
       }
 
       const [leader] = rankings(
@@ -100,10 +97,7 @@ export const computerRatio = ({
           ruleRegistry.get(Rank).length > 0 &&
           isHuman(leader, clientRegistry);
 
-      rankedLeaders.set(playerRegistry, {
-        turn: currentTurn,
-        humanLeads: leads,
-      });
+      ranked.rank(currentTurn, leads);
 
       return leads;
     };

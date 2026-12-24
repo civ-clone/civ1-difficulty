@@ -13,7 +13,7 @@ from v474.05.
   with, and what production and growth are measured against (in tenths).
 - `computerRatio(dependencies)`, in `lib/computerRatio`: `ratio(player)` is what a player's costs are measured against
   as the game stands. On Prince, King and Emperor, the computer players' is 2 less from AD while a human has the highest
-  rank (`core-power`).
+  rank (`core-power`). They're ranked once a turn, which is saved with the game (`lib/RankedLead`).
 
 The rules here make the computer players pay `ratio / 10` of every build cost, and work out their cities' costs again
 as each of their turns starts: the food box always, and what's being built while the lead can change it. The other packages read the level in
