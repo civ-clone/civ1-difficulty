@@ -9,15 +9,21 @@ import { GameDifficultyRegistry } from '@civ-clone/core-difficulty/GameDifficult
 export declare const levelOf: (
   gameDifficultyRegistry: GameDifficultyRegistry
 ) => number;
+/** The highest level at which the human's lead changes nothing: Warlord (v474.05 `DifficultyLevel > 1`). */
+export declare const LEAD_ABOVE = 1;
 /**
  * What a player's production and growth are measured against, in tenths (v474.05 `CityWorker.cs` L217-L224): 10 for
  * the human, so their costs are as listed, and 16 - 2 × level for the computer players, so they pay 160% on Chieftain
  * down to 80% on Emperor. It scales every build cost, and the food a city needs to grow.
  *
- * Civ1 drops the computer's ratio by 2 more on King and Emperor once it is AD and the human leads. That needs the
- * civilizations ranked (civ-clone/web-renderer#149), so it is not here yet.
+ * Above Warlord, the computer's is 2 less once it is AD and the human leads, `humanLeads`: 100%, 80% and 60% on Prince,
+ * King and Emperor. `lib/computerRatio` says when that is.
  */
-export declare const productionRatio: (level: number, human: boolean) => number;
+export declare const productionRatio: (
+  level: number,
+  human: boolean,
+  humanLeads?: boolean
+) => number;
 /**
  * How many of a city's citizens are born content (v474.05 `CityWorker.cs` L1433-L1442): 6 - level for the human, so 6
  * on Chieftain down to 2 on Emperor, and always 3 for the computer players.

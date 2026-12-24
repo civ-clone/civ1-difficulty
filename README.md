@@ -9,9 +9,13 @@ from v474.05.
   computer players' costs are the ones the rules list.
 - `isHuman(player, game.clients)`: whether a person plays `player`. Most of what the level changes applies to the human
   only, or to the computer players only.
-- `contentCitizens(level, human)` and `productionRatio(level, human)`: the content citizens a city starts with, and
-  what production and growth are measured against (in tenths).
+- `contentCitizens(level, human)` and `productionRatio(level, human, humanLeads)`: the content citizens a city starts
+  with, and what production and growth are measured against (in tenths).
+- `computerRatio(dependencies)`, in `lib/computerRatio`: `ratio(player)` is what a player's costs are measured against
+  as the game stands. On Prince, King and Emperor, the computer players' is 2 less from AD while a human has the highest
+  rank (`core-power`).
 
-The rule here makes the computer players pay `ratio / 10` of every build cost. The other packages read the level in
+The rules here make the computer players pay `ratio / 10` of every build cost, and work out their cities' costs again
+as each of their turns starts: the food box always, and what's being built while the lead can change it. The other packages read the level in
 their own rules: content citizens and the empire-size penalty (`civ1-city-happiness`), research costs (`civ1-science`),
 the food box (`civ1-city`) and Chieftain's starting gold (`civ1-treasury`).
