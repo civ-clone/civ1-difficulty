@@ -41,6 +41,8 @@ export interface Ratios {
   humanLeads(): boolean;
   /** Whether that lead is looked at now, whoever has it: from AD, above Warlord. */
   leadCounts(): boolean;
+  /** Ranks the civilizations for this turn, in place of any ranking it already has, if the lead is looked at now. */
+  rankLeader(): void;
   /** What `player`'s costs are measured against now, in tenths (`productionRatio`). */
   ratio(player: Player): number;
 }
@@ -70,21 +72,7 @@ export const computerRatio = ({
 }: RatioDependencies = {}): Ratios => {
   const leadCounts = (): boolean =>
       levelOf(gameDifficultyRegistry) > LEAD_ABOVE && isAD(year),
-    humanLeads = (): boolean => {
-      // v474.05 ranks the civilizations once a turn: build costs, the food box and whatever else reads the ratio agree
-      //  all turn, whichever asks first, and in a game saved part way through it (`RankedLead`).
-      if (!leadCounts()) {
-        return false;
-      }
-
-      const currentTurn = turn.value(),
-        ranked = rankedLeadsOf(playerRegistry),
-        already = ranked.on(currentTurn);
-
-      if (already !== null) {
-        return already;
-      }
-
+    rank = (): boolean => {
       const [leader] = rankings(
           playerRegistry.filter(
             (player: Player): boolean => !isBarbarian(player)
@@ -97,14 +85,28 @@ export const computerRatio = ({
           ruleRegistry.get(Rank).length > 0 &&
           isHuman(leader, clientRegistry);
 
-      ranked.rank(currentTurn, leads);
+      rankedLeadsOf(playerRegistry).rank(turn.value(), leads);
 
       return leads;
+    },
+    humanLeads = (): boolean => {
+      // v474.05 ranks the civilizations once a turn: build costs, the food box and whatever else reads the ratio agree
+      //  all turn, whichever asks first, and in a game saved part way through it (`RankedLead`).
+      if (!leadCounts()) {
+        return false;
+      }
+
+      return rankedLeadsOf(playerRegistry).on(turn.value()) ?? rank();
     };
 
   return {
     humanLeads,
     leadCounts,
+    rankLeader: (): void => {
+      if (leadCounts()) {
+        rank();
+      }
+    },
     ratio: (player: Player): number => {
       const human = isHuman(player, clientRegistry);
 
