@@ -18,6 +18,8 @@ export interface Ratios {
   humanLeads(): boolean;
   /** Whether that lead is looked at now, whoever has it: from AD, above Warlord. */
   leadCounts(): boolean;
+  /** Ranks the civilizations for this turn, in place of any ranking it already has, if the lead is looked at now. */
+  rankLeader(): void;
   /** What `player`'s costs are measured against now, in tenths (`productionRatio`). */
   ratio(player: Player): number;
 }

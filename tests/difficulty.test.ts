@@ -314,6 +314,7 @@ describe('the rules, as a game has them', (): void => {
       paidWith: () => paidWith,
       person,
       rival,
+      rules: game.rules,
       scores,
       begin: (): void => {
         game.turn.increment();
@@ -351,6 +352,34 @@ describe('the rules, as a game has them', (): void => {
     startTurn(rival);
     expect(paidWith()).equal(32);
 
+    begin();
+    startTurn(rival);
+    expect(paidWith()).equal(40);
+  });
+
+  // civ-clone/web-renderer#2374: a disaster that shrinks a computer player's city prices its food box again, by the lead.
+  it('rank the leader after the turn’s disasters, though one has asked who leads', async (): Promise<void> => {
+    const {
+      begin,
+      cityBuild,
+      paidWith,
+      person,
+      rival,
+      rules,
+      scores,
+      startTurn,
+    } = await inGame(King);
+
+    begin();
+    cityBuild.build(Settlers);
+    rules.register(
+      new Start(
+        new Effect((): void => {
+          cityBuild.reprice();
+          scores.set(person, 0);
+        })
+      )
+    );
     begin();
     startTurn(rival);
     expect(paidWith()).equal(40);
